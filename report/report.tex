@@ -15,7 +15,7 @@ a month in which bitcoin lost 23\%. With a half-spread of 2~basis points, it cap
 \textbf{\$13,791 of spread} but loses \textbf{\$22,400 to adverse selection}: its orders are filled
 only when the price trades through them, hence almost always at the wrong moment. Before any
 fees, the result is already \textbf{$-\$8{,}390$, i.e.\ $-1.2$~basis points per dollar traded},
-and it reaches $-\$60{,}084$ with the fees of a standard account. Inventory risk, on the other hand,
+and it reaches $-\$60{,}084$ at the 7.5~bp BNB rate. Inventory risk, on the other hand,
 stays small: the inventory limit contains it. Inventory management cuts the volatility of the
 result by 30\% but not the loss. This negative result is the conclusion of the project: without
 very low latency or fee rebates, making a market does not pay.
@@ -143,7 +143,7 @@ The market maker displays a bid and an ask of 0.01~BTC (about \$600 to \$800) an
 more than $Q=0.1$~BTC, long or short. The execution rules, chosen to be conservative, are as
 follows.
 \begin{enumerate}
-  \item \textbf{One-second latency.} Quotes are recomputed at most once per second from the
+  \item \textbf{Quote updates.} Quotes are recomputed at most once per second from the
   current mid price, and rounded outwards to the cent.
   \item \textbf{Fill by trade-through.} Our bid is filled only if an aggressive seller trades
   \emph{strictly below} our price: all orders at our level, including those that arrived before
@@ -157,7 +157,7 @@ The half-spread is varied from 0.5 to 10~bp, and two versions are compared: the 
 market maker, centred on the mid price, and the market maker with \emph{inventory management},
 which shifts both its prices down when it is long and up when it is short, in order to attract
 the orders that bring it back to zero. Two variants test the sensitivity to the assumptions: a
-latency of 0.1 and 5~seconds, and an optimistic rule that also accepts trades \emph{at} our price.
+quote interval of 0.1 and 5~seconds, and an optimistic rule that also accepts trades \emph{at} our price.
 
 %=============================================================
 \section{Calculations}
@@ -338,11 +338,11 @@ Inventory management cures inventory risk, which was not the main illness.
 \toprule
 Variant ($\delta=2$~bp, naive) & fills & gross (\$) & gross (bp) & net BNB (\$) \\
 \midrule
-Baseline (1~s latency, trade-through) & 775,625 & $-8{,}390$ & $-1.22$ & $-60{,}084$ \\
+Baseline (1~s refresh, trade-through) & 775,625 & $-8{,}390$ & $-1.22$ & $-60{,}084$ \\
 Latency 0.1~s & 519,257 & $-5{,}281$ & $-1.08$ & $-42{,}058$ \\
 Latency 5~s & 757,157 & $-8{,}867$ & $-1.24$ & $-62{,}355$ \\
-Optimistic rule, 1~s latency & 778,810 & $-8{,}428$ & $-1.22$ & $-60{,}338$ \\
-Optimistic rule, 0.1~s latency & 522,835 & $-5{,}448$ & $-1.11$ & $-42{,}368$ \\
+Optimistic rule, 1~s refresh & 778,810 & $-8{,}428$ & $-1.22$ & $-60{,}338$ \\
+Optimistic rule, 0.1~s refresh & 522,835 & $-5{,}448$ & $-1.11$ & $-42{,}368$ \\
 \midrule
 Baseline, VIP fees $\approx 1$~bp & & & & $-15{,}282$\,\textsuperscript{*} \\
 Baseline, standard fees 10~bp & & & & $-77{,}315$\,\textsuperscript{*} \\
@@ -366,8 +366,7 @@ price trades rarely land exactly on our price. To break even, the market maker w
 \textbf{Conclusion.} Over a month of real BTC/USDT trades, a simple market maker does capture the
 spread, but adverse selection takes it back with interest: each fill loses about 1.3~bp ten seconds
 later, whatever the quoted spread. Inventory risk remains low thanks to the inventory limit, and
-inventory management reduces it further, without improving the result. Once the fees of a standard
-account are included, the loss reaches \$60,000 for \$69 million traded. The profits of real
+inventory management reduces it further, without improving the result. On \$69 million traded, the loss reaches \$60,084 at the 7.5~bp BNB rate and \$77,315 at the standard 10~bp rate. The profits of real
 market makers come from elsewhere: latency of a few microseconds, a place at the front of the queue
 at the best price, fee rebates, and signals that anticipate order flow.
 \end{keybox}

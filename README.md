@@ -13,11 +13,9 @@ A market maker continuously displays a bid and an ask, and captures the spread b
 this is an almost mechanical income. **How much does the captured spread really earn, and how much do
 inventory risk and adverse selection cost?**
 
-## One-line answer
+## Main finding
 
-Over the whole of November 2026, the bot captures **$13,791 of spread**, but **adverse selection takes back
-$22,400**: each fill loses about 1.3 basis points ten seconds later, whatever the quoted spread. Gross profit
-is **−1.22 bp of volume**, and clearly negative after fees.
+In November 2026 the bot captures $13,791 in spread. Price moves in the ten seconds after each fill cost a total of $22,400. Including inventory gains, the gross loss is **$8,390**. The net loss depends on the fee rate applied to the same trading volume.
 
 ## Data and sources
 
@@ -29,7 +27,7 @@ is **−1.22 bp of volume**, and clearly negative after fees.
 ## Method
 
 1. **Simulated bot**: a bid and an ask of 0.01 BTC around the mid price, recomputed every second, inventory
-   capped at ±0.1 BTC, one-second latency; an order is filled only if the market trades through its price.
+   capped at ±0.1 BTC. An order is filled only if the market trades through its price.
 2. **Exact profit decomposition**: `Π = Σ sᵢ xᵢ (m_T − pᵢ)` splits into spread captured (mᵢ − pᵢ),
    adverse selection (m_{t+τ} − mᵢ) and inventory risk (m_T − m_{t+τ}).
 3. **Sweep** of the half-spread from 0.5 to 10 bp, and markout curves (mean profit of a fill from 0 to 300 s after).
@@ -39,7 +37,7 @@ is **−1.22 bp of volume**, and clearly negative after fees.
 
 ## Results
 
-Half-spread 2 bp, 0.01 BTC per order, inventory capped at 0.1 BTC, 1 s latency:
+Half-spread 2 bp, 0.01 BTC per order, inventory capped at 0.1 BTC, quotes refreshed every second:
 
 | Component | November 2026 |
 |---|---|
@@ -47,7 +45,10 @@ Half-spread 2 bp, 0.01 BTC per order, inventory capped at 0.1 BTC, 1 s latency:
 | Adverse selection (10 s) | −$22,400 |
 | Inventory risk | +$220 |
 | **Gross profit** | **−$8,390 (−1.22 bp of volume)** |
-| Net, BNB fees 7.5 bp | −$60,084 |
+| Net at the 7.5 bp BNB rate | **−$60,084** |
+| Net at the standard 10 bp rate | **−$77,315** |
+
+Each fee rate applies separately to the simulated trading volume of $68,925,867.52. Net results are calculated before rounding. One basis point (bp) equals 0.01%.
 
 Widening the spread does not save the bot: with a wide spread, the only fills left are those where the price
 makes a large jump, the worst ones. Inventory management cuts inventory risk by 30% but not the loss.
@@ -55,7 +56,7 @@ makes a large jump, the worst ones. Inventory management cuts inventory risk by 
 ## Limitations
 
 - No full order book: the mid price is rebuilt from the trades.
-- Conservative execution rule and one-second latency, that of an individual, not of a co-located professional.
+- Quotes refresh once per second in the simulation. The refresh interval does not measure network latency.
 - A single month, in a sharp decline, and a single pair.
 - No fee rebates and no queue priority at the best price, which professional market makers enjoy.
 
